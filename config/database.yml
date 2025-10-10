@@ -1,0 +1,22 @@
+default: &default
+  adapter: mysql2
+  encoding: utf8mb4
+  pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
+  timeout: 5000
+  username: root          # MySQLのユーザー名（通常はroot）
+  password:              # 必要に応じてパスワードを設定（空でも可）
+  host: localhost        # データベースのホスト（通常はlocalhost）
+
+development:
+  <<: *default
+  database: my_rails_app_development  # 開発用データベース名
+
+test:
+  <<: *default
+  database: my_rails_app_test        # テスト用データベース名
+
+production:
+  <<: *default
+  database: my_rails_app_production  # 本番用データベース名
+  username: my_rails_app
+  password: <%= ENV['MY_RAILS_APP_DATABASE_PASSWORD'] %>  # 環境変数で本番のDBパスワードを管理
