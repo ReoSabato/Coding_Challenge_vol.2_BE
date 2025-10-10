@@ -20,3 +20,11 @@ production:
   database: my_rails_app_production  # 本番用データベース名
   username: my_rails_app
   password: <%= ENV['MY_RAILS_APP_DATABASE_PASSWORD'] %>  # 環境変数で本番のDBパスワードを管理
+
+# CI環境用の設定
+ci:
+  <<: *default
+  database: my_rails_app_test
+  username: root
+  password: password
+  host: localhost
