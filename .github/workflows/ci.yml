@@ -46,9 +46,10 @@ jobs:
         env:
           MYSQL_ROOT_PASSWORD: password
           MYSQL_DATABASE: my_rails_app_test
+          MYSQL_ALLOW_EMPTY_PASSWORD: "no"
         ports:
           - 3306:3306
-        options: --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+        options: --health-cmd="mysqladmin ping -h localhost -u root -ppassword" --health-interval=10s --health-timeout=5s --health-retries=10
     steps:
       - name: Install packages
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable curl libjemalloc2 libvips sqlite3 mysql-client
@@ -62,12 +63,20 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      - name: Wait for MySQL
+        run: |
+          until mysqladmin ping -h localhost -u root -ppassword --silent; do
+            echo "Waiting for MySQL to start..."
+            sleep 2
+          done
+          echo "MySQL is ready!"
+
       - name: Setup database
         env:
           RAILS_ENV: test
           DATABASE_URL: mysql2://root:password@localhost:3306/my_rails_app_test
         run: |
-          bin/rails db:create
+          bin/rails db:create || echo "Database may already exist"
           bin/rails db:schema:load
 
       - name: Run tests
