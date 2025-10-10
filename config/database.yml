@@ -1,6 +1,7 @@
 default: &default
   adapter: mysql2
   encoding: utf8mb4
+  collation: utf8mb4_unicode_ci
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   timeout: 5000
   username: root          # MySQLのユーザー名（通常はroot）

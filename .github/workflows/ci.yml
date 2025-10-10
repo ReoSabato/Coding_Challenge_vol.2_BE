@@ -88,7 +88,8 @@ jobs:
           RAILS_ENV: test
           DATABASE_URL: mysql2://root:password@127.0.0.1:3306/my_rails_app_test
         run: |
-          bin/rails db:create || echo "Database may already exist"
+          bin/rails db:drop || echo "Database may not exist"
+          bin/rails db:create
           bin/rails db:schema:load
 
       - name: Run tests
