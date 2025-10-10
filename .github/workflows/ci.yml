@@ -40,15 +40,22 @@ jobs:
   test:
     runs-on: ubuntu-latest
 
-    # services:
-    #  redis:
-    #    image: redis
-    #    ports:
-    #      - 6379:6379
-    #    options: --health-cmd "redis-cli ping" --health-interval 10s --health-timeout 5s --health-retries 5
+    services:
+      mysql:
+        image: mysql:5.7
+        env:
+          MYSQL_ROOT_PASSWORD: password
+          MYSQL_DATABASE: my_rails_app_test
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysql -h 127.0.0.1 -P 3306 -u root -ppassword -e 'SELECT 1'"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=3
     steps:
       - name: Install packages
-        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable curl libjemalloc2 libvips sqlite3
+        run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable curl libjemalloc2 libvips sqlite3 mysql-client
 
       - name: Checkout code
         uses: actions/checkout@v4
@@ -59,8 +66,35 @@ jobs:
           ruby-version: .ruby-version
           bundler-cache: true
 
+      - name: Wait for MySQL
+        run: |
+          echo "Waiting for MySQL to be ready..."
+          sleep 10
+          echo "Testing MySQL connection via TCP..."
+          mysql -h 127.0.0.1 -P 3306 -u root -ppassword -e "SHOW DATABASES;" || {
+            echo "MySQL connection failed, retrying..."
+            sleep 5
+            mysql -h 127.0.0.1 -P 3306 -u root -ppassword -e "SHOW DATABASES;" || {
+              echo "MySQL still not ready, checking status..."
+              ps aux | grep mysql || echo "No MySQL processes found"
+              netstat -tlnp | grep 3306 || echo "Port 3306 not listening"
+              exit 1
+            }
+          }
+          echo "MySQL is ready!"
+
+      - name: Setup database
+        env:
+          RAILS_ENV: test
+          DATABASE_URL: mysql2://root:password@127.0.0.1:3306/my_rails_app_test
+        run: |
+          bin/rails db:drop || echo "Database may not exist"
+          bin/rails db:create
+          bin/rails db:schema:load
+
       - name: Run tests
         env:
           RAILS_ENV: test
+          DATABASE_URL: mysql2://root:password@127.0.0.1:3306/my_rails_app_test
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test

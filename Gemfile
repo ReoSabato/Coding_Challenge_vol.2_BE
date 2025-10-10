@@ -6,7 +6,7 @@ gem "rails", "~> 8.0.0"
 # gem "sqlite3", ">= 2.1" # コメントアウト
 
 # ここに mysql2 を追加
-gem 'mysql2', '>= 0.5'
+gem "mysql2", ">= 0.5"
 
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
@@ -44,7 +44,7 @@ group :development, :test do
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
-  gem "brakeman", require: false
+  gem "brakeman", "~> 7.1.0", require: false
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false

@@ -1,6 +1,7 @@
 default: &default
   adapter: mysql2
   encoding: utf8mb4
+  collation: utf8mb4_unicode_ci
   pool: <%= ENV.fetch("RAILS_MAX_THREADS") { 5 } %>
   timeout: 5000
   username: root          # MySQLのユーザー名（通常はroot）
@@ -20,3 +21,12 @@ production:
   database: my_rails_app_production  # 本番用データベース名
   username: my_rails_app
   password: <%= ENV['MY_RAILS_APP_DATABASE_PASSWORD'] %>  # 環境変数で本番のDBパスワードを管理
+
+# CI環境用の設定
+ci:
+  <<: *default
+  database: my_rails_app_test
+  username: root
+  password: password
+  host: 127.0.0.1
+  port: 3306

@@ -12,7 +12,7 @@ module MyRailsApi
     config.load_defaults 8.0
 
     # 日本時間に設定
-    config.time_zone = 'Asia/Tokyo'
+    config.time_zone = "Asia/Tokyo"
     config.active_record.default_timezone = :local  # ActiveRecordの日付保存もローカルタイムで行う
 
     # Please, add to the `ignore` list any other `lib` subdirectories that do
