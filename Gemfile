@@ -6,7 +6,7 @@ gem "rails", "~> 8.0.0"
 # gem "sqlite3", ">= 2.1" # コメントアウト
 
 # ここに mysql2 を追加
-gem 'mysql2', '>= 0.5'
+gem "mysql2", ">= 0.5"
 
 # Use the Puma web server [https://github.com/puma/puma]
 gem "puma", ">= 5.0"
