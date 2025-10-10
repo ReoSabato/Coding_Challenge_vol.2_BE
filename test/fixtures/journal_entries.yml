@@ -1,0 +1,10 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+journal1:
+  transaction_date: 2025-10-01
+  debit_account: 現金
+  debit_amount: 1000
+  credit_account: 売上高
+  credit_amount: 1000
+  description: 現金売上
+  memo: 現金で売り上げた時の仕訳
