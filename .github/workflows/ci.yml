@@ -49,7 +49,7 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysql -h localhost -u root -ppassword -e 'SELECT 1'"
+          --health-cmd="mysql -h 127.0.0.1 -P 3306 -u root -ppassword -e 'SELECT 1'"
           --health-interval=10s
           --health-timeout=5s
           --health-retries=3
@@ -70,11 +70,11 @@ jobs:
         run: |
           echo "Waiting for MySQL to be ready..."
           sleep 10
-          echo "Testing MySQL connection..."
-          mysql -h localhost -u root -ppassword -e "SHOW DATABASES;" || {
+          echo "Testing MySQL connection via TCP..."
+          mysql -h 127.0.0.1 -P 3306 -u root -ppassword -e "SHOW DATABASES;" || {
             echo "MySQL connection failed, retrying..."
             sleep 5
-            mysql -h localhost -u root -ppassword -e "SHOW DATABASES;" || {
+            mysql -h 127.0.0.1 -P 3306 -u root -ppassword -e "SHOW DATABASES;" || {
               echo "MySQL still not ready, checking status..."
               ps aux | grep mysql || echo "No MySQL processes found"
               netstat -tlnp | grep 3306 || echo "Port 3306 not listening"
@@ -86,7 +86,7 @@ jobs:
       - name: Setup database
         env:
           RAILS_ENV: test
-          DATABASE_URL: mysql2://root:password@localhost:3306/my_rails_app_test
+          DATABASE_URL: mysql2://root:password@127.0.0.1:3306/my_rails_app_test
         run: |
           bin/rails db:create || echo "Database may already exist"
           bin/rails db:schema:load
@@ -94,6 +94,6 @@ jobs:
       - name: Run tests
         env:
           RAILS_ENV: test
-          DATABASE_URL: mysql2://root:password@localhost:3306/my_rails_app_test
+          DATABASE_URL: mysql2://root:password@127.0.0.1:3306/my_rails_app_test
           # REDIS_URL: redis://localhost:6379/0
         run: bin/rails db:test:prepare test
