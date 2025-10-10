@@ -49,10 +49,10 @@ jobs:
         ports:
           - 3306:3306
         options: >-
-          --health-cmd="mysqladmin ping -h localhost -u root -ppassword"
+          --health-cmd="mysql -h localhost -u root -ppassword -e 'SELECT 1'"
           --health-interval=10s
           --health-timeout=5s
-          --health-retries=5
+          --health-retries=3
     steps:
       - name: Install packages
         run: sudo apt-get update && sudo apt-get install --no-install-recommends -y google-chrome-stable curl libjemalloc2 libvips sqlite3 mysql-client
@@ -68,32 +68,20 @@ jobs:
 
       - name: Wait for MySQL
         run: |
-          echo "Checking MySQL connection..."
-          for i in {1..30}; do
-            if mysqladmin ping -h localhost -u root -ppassword --silent; then
-              echo "MySQL is ready!"
-              break
-            else
-              echo "Attempt $i: Waiting for MySQL to start..."
-              sleep 2
-            fi
-          done
-          
-          # Final check
-          if ! mysqladmin ping -h localhost -u root -ppassword --silent; then
-            echo "MySQL failed to start after 60 seconds"
-            echo "Checking MySQL process..."
-            ps aux | grep mysql || echo "No MySQL processes found"
-            echo "Checking MySQL logs..."
-            docker logs $(docker ps -q --filter "ancestor=mysql:5.7") || echo "No MySQL container found"
-            echo "Checking network connectivity..."
-            netstat -tlnp | grep 3306 || echo "Port 3306 not listening"
-            exit 1
-          fi
-          
-          # Test database connection
-          echo "Testing database connection..."
-          mysql -h localhost -u root -ppassword -e "SHOW DATABASES;" || echo "Database connection test failed"
+          echo "Waiting for MySQL to be ready..."
+          sleep 10
+          echo "Testing MySQL connection..."
+          mysql -h localhost -u root -ppassword -e "SHOW DATABASES;" || {
+            echo "MySQL connection failed, retrying..."
+            sleep 5
+            mysql -h localhost -u root -ppassword -e "SHOW DATABASES;" || {
+              echo "MySQL still not ready, checking status..."
+              ps aux | grep mysql || echo "No MySQL processes found"
+              netstat -tlnp | grep 3306 || echo "Port 3306 not listening"
+              exit 1
+            }
+          }
+          echo "MySQL is ready!"
 
       - name: Setup database
         env:
